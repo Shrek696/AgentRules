@@ -59,7 +59,7 @@ export function checkFile(source) {
     const mode = position(text)
     if (!mode) continue
     for (const [pattern, name] of actions) {
-      const match = text.match(pattern)
+      const match = text.slice(0, 2048).match(pattern)
       if (!match) continue
       const topic = name || match[0]
       const opposite = {ask:'automatic',automatic:'ask',forbid:'require',require:'forbid'}[mode]

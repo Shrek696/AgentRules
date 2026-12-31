@@ -73,12 +73,15 @@ export function guardInput(input, onChange) {
   }
 }
 
-export function preview(target, source) {
+export function preview(target, source, known, onRule) {
   target.replaceChildren()
   for (const line of source.split('\n')) {
     if (!line) continue
     const heading = line.match(/^(#{1,3}) /)
-    const row = el(heading ? (heading[1].length === 1 ? 'h2' : 'h3') : 'p')
+    const row = known.has(line)
+      ? button('', () => onRule(known.get(line)), 'previewRule')
+      : el(heading ? (heading[1].length === 1 ? 'h2' : 'h3') : 'p')
+    if (known.has(line)) row.title = 'Why is this rule included?'
     const body = line.slice(heading?.[0].length || 0).replace(/^- /, '• ')
     body.split('`').forEach((part, i) => row.append(i % 2 ? el('code', part) : part))
     target.append(row)

@@ -59,11 +59,12 @@ button:disabled { opacity: .46; cursor: not-allowed }
 .text:hover { background: #1b1c20; border-color: transparent; color: var(--white) }
 .privacy { color: #c5c6cb; font-size: .925rem; gap: 9px }
 .privacy svg { width: 18px }
-.hero { display: grid; grid-template-columns: 57% 43%; align-items: center; padding: 32px 0 }
+.hero { display: grid; grid-template-columns: 57% 43%; align-items: center; padding: 22px 0 25px }
 .intro h1 { font-size: clamp(3rem, 5.1vw, 4.65rem); line-height: 1.06; letter-spacing: -.057em; font-weight: 750 }
 .intro h1 span { display: block }
 .intro p { font-size: clamp(1.05rem, 1.45vw, 1.22rem); max-width: 490px; margin: 23px 0 30px; color: #b6b7be }
 .intro button { min-height: 56px; padding: 14px 22px; font-size: 1rem; gap: 12px }
+.intro .supported { font-size: .895rem; color: #a4a6ad; margin: 18px 0 0; white-space: pre-wrap }
 .art { position: relative; display: grid; place-items: center; aspect-ratio: 1.28; background: url('./assets/orbit.svg') center/contain no-repeat }
 .duck { width: 65%; z-index: 1 }
 .quick { margin: 18px 0 0 }
@@ -127,7 +128,11 @@ textarea, pre, code { font: .92rem/1.6 Consolas, "Courier New", monospace }
 .pane textarea:focus { outline-offset: -3px }
 .markdown { font-size: .96rem }
 .markdown h3 { margin: 1.2em 0 .45em }
-.markdown p { color: #d3d4d9; margin: .25em 0; white-space: pre-wrap }
+.markdown p, .previewRule { color: #d3d4d9; margin: .25em 0; white-space: pre-wrap }
+.previewRule { display: block; min-height: 0; background: none; border: 0; padding: 0; border-radius: 2px; font: inherit; text-align: left; overflow-wrap: anywhere }
+.previewRule:is(:hover,:focus-visible) { color: var(--gold); background: #2b271a }
+.rule:focus-within { background: #232118 }
+.markdown:focus-visible { outline-offset: -3px }
 code { color: #ffe587 }
 .tree { white-space: pre-wrap; color: #e2e2e5 }
 .exports { justify-content: flex-end; border-top: 1px solid var(--line); padding: 16px }
@@ -170,6 +175,7 @@ dialog::backdrop { background: #000a }
   .art { grid-row: 1; width: min(290px, 83%); margin: 0 auto }
   .intro h1 { font-size: clamp(2rem, 9.8vw, 3.55rem) }
   .intro p { margin: 18px auto 24px; font-size: 1.05rem }
+  .intro .supported { margin: 18px auto 0; font-size: .85rem }
   .intro .actions { justify-content: center }
   .privacy { justify-content: center; font-size: .85rem }
   .columns { grid-template-columns: 1fr }

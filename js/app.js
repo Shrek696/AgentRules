@@ -4,6 +4,7 @@ import { maskSecrets } from './privacy.js'
 import { makeZip } from './zip.js'
 import { detectProject } from './detect.js'
 import { checker } from './check-page.js'
+import { checkFile } from './check.js'
 import { el, group, button, icon, link, notify, confirmChange, guardInput, preview, download } from './ui.js'
 
 const main = document.querySelector('main')
@@ -158,7 +159,8 @@ function home() {
   title.append(el('span', 'Every AI agent.'))
   const intro = group('intro', title,
     el('p', 'Turn a few simple answers into short, ready-to-use rule files for your AI coding agents.'),
-    group('actions', button('Answer questions', () => go('questions'), 'primary', 'arrow'), ...folderPicker()))
+    group('actions', button('Answer questions', () => go('questions'), 'primary', 'arrow'), ...folderPicker()),
+    el('p', 'Codex  ·  Claude Code  ·  Gemini CLI  ·  GitHub Copilot  ·  Cursor', 'supported'))
   const mascot = el('img', null, 'duck')
   mascot.src = './assets/duck.svg'
   mascot.alt = ''
@@ -345,7 +347,7 @@ function rulePanel() {
       if (remember) save()
       original = generate(applied, rules, formats)
       files['AGENTS.md'] = original['AGENTS.md']
-      result(true, rule.id)
+      result(true, input.id)
     }
     input.id = 'rule-' + rule.id
     const details = el('details')
@@ -375,6 +377,16 @@ function editor() {
   area.value = files[active]
   area.maxLength = 50000
   const view = el('div', null, 'markdown')
+  view.tabIndex = 0
+  view.setAttribute('aria-label', 'Live preview')
+  const known = new Map(selectRules(applied, rules).filter(r => r.enabled).map(r => ['- ' + r.text, r.id]))
+  function showReason(id) {
+    const input = document.getElementById('rule-' + id)
+    input.closest('.panel').open = true
+    input.nextElementSibling.open = true
+    input.focus()
+    input.scrollIntoView({block:'center'})
+  }
   const count = el('span', '', 'count')
   const warning = el('p', '', 'warning')
   const conflicts = group('conflicts')
@@ -395,9 +407,11 @@ function editor() {
   const zip = button('Download all as ZIP', () => download('AgentRules.zip', makeZip(files), 'application/zip'), 'primary', 'download')
   function refresh(text) {
     files[active] = text
-    count.textContent = lineCount(text) + ' lines'
+    count.textContent = lineCount(text) + (lineCount(text) === 1 ? ' line' : ' lines')
     const invalid = Object.entries(files).find(([_, value]) => !value.trim() || lineCount(value) >= 100 || value.includes('[REDACTED]') || new TextEncoder().encode(value).length > 32768)
     warning.textContent = invalid ? 'Check ' + invalid[0] + ' before exporting. Use 1–99 lines, at most 32 KiB and no masked secrets.' : ''
+    const issue = !invalid && checkFile(files['AGENTS.md']).contradictions[0]
+    if (issue) warning.textContent = 'Possible conflict in AGENTS.md on line ' + issue.line + '. ' + issue.suggestion
     const changed = Object.keys(files).filter(path => Object.hasOwn(existing, path) && existing[path]?.replace(/\r\n?/g, '\n') !== files[path])
     conflicts.replaceChildren()
     ack.checked = false
@@ -412,7 +426,7 @@ function editor() {
       zip.disabled = Boolean(invalid) || changed.some(blocked)
     }
     ack.onchange()
-    preview(view, text)
+    preview(view, text, active === 'AGENTS.md' ? known : new Map(), showReason)
   }
   guardInput(area, refresh)
   refresh(area.value)
@@ -439,6 +453,7 @@ function result(open = false, focusId) {
   const missing = ['install','start','test','build'].filter(k => !applied[k])
   if (missing.length) main.append(el('p', 'Tip: Add known commands in Edit answers. Left out: ' + missing.join(', ') + '.'))
   main.append(el('h2', 'Where to put your files'), el('pre', fileTree(files), 'tree'))
+  main.append(el('p', 'If a file already exists, compare the two versions and merge the changes you want to keep. Folder mode shows the differences.'))
   for (const format of formats.filter(f => files[f.path] && f.content)) {
     main.append(el('p', format.name + ' · ' + format.note, 'formatNote'))
   }
