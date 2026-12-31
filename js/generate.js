@@ -9,11 +9,12 @@ export const defaults = () => ({
 export function cleanAnswers(input) {
   const clean = {}
   for (const key of fields) {
-    const value = maskSecrets(String(input[key] ?? '')).replace(/[\s\u0000-\u001f]+/g, ' ').trim()
-    clean[key] = value.includes('[REDACTED]') ? '' : value.slice(0, 400)
+    const value = maskSecrets(input[key]).replace(/[\r\n\u2028\u2029]+/g, ' ').trim()
+    clean[key] = value.includes('[REDACTED]') || value.length > 400 ? '' : value
   }
-  for (const key of ['experience','detail']) clean[key] = input[key]
-  for (const key of ['ask','tools','disabled']) clean[key] = Array.isArray(input[key]) ? input[key] : defaults()[key]
+  for (const key of ['experience','detail']) clean[key] = typeof input[key] === 'string' ? input[key] : ''
+  for (const key of ['ask','tools','disabled']) clean[key] = Array.isArray(input[key])
+    ? input[key].filter(id => typeof id === 'string' && /^[a-zA-Z]+$/.test(id)) : defaults()[key]
   return clean
 }
 

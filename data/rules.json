@@ -121,7 +121,7 @@
   },
   {
     "id": "protected",
-    "text": "Do not modify or delete these paths: {protected}.",
+    "text": "Do not read, edit or delete these paths: {protected}.",
     "reason": "Protects the files and folders you named, even when other edits are allowed.",
     "category": "Safety",
     "conditions": {

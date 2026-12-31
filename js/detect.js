@@ -19,7 +19,7 @@ const managers = new Map([
 ])
 
 function safeText(value) {
-  if (typeof value !== 'string' || value.length > 400 || /[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(value)) return ''
+  if (typeof value !== 'string' || value.length > 400 || /[\u0000-\u001f\u202a-\u202e\u2066-\u2069]|(?:^|\s)@\S/.test(value)) return ''
   return maskSecrets(value).includes('[REDACTED]') ? '' : value.trim()
 }
 
@@ -86,7 +86,7 @@ function parseManifest(path, source, stack, answers, locks) {
       if (dependencies && /^\s*axum\s*=/.test(line)) stack.add('Axum')
       if (dependencies && /^\s*actix-web\s*=/.test(line)) stack.add('Actix Web')
     }
-  } else if (/<Project\s+Sdk\s*=\s*['"]Microsoft\.NET\.Sdk\.Web['"]/i.test(source.replace(/<!--[\s\S]*?-->/g, ''))) {
+  } else if (/^\s*(?:<\?xml[^>]*>\s*)?<Project\s+Sdk\s*=\s*['"]Microsoft\.NET\.Sdk\.Web['"]/i.test(source)) {
     stack.add('ASP.NET Core')
   }
 }
@@ -104,16 +104,18 @@ export async function detectProject(files) {
   let projects = 0
   for (const file of files) {
     const parts = (file.webkitRelativePath || file.name).split('/')
-    if (parts.some(piece => !piece || piece === '..' || piece === '.' || /[\\:\0]/.test(piece) || sensitive.test(piece))) continue
-    if (file.webkitRelativePath && parts.length > 1) parts.shift()
+    if (parts.some(piece => !piece || piece === '..' || piece === '.' || /[\\:\0]/.test(piece))) continue
+    const root = file.webkitRelativePath && parts.length > 1 ? parts.shift() : ''
     const name = parts.at(-1), path = parts.join('/')
     if (file.name !== name) continue
+    const skipRoot = sensitive.test(root)
     const rule = canonical.get(path.toLowerCase())
     if (rule) {
       tools.add(ruleFiles.get(rule))
-      candidates.set(rule, candidates.has(rule) ? null : file)
+      candidates.set(rule, skipRoot || candidates.has(rule) ? null : file)
       continue
     }
+    if (skipRoot || parts.some(piece => sensitive.test(piece))) continue
     if (/^\.cursor\/rules\/.+\.mdc$/i.test(path)) tools.add('cursor')
     if (parts.some(piece => piece.startsWith('.')) || parts.slice(0,-1).some(piece => ignored.test(piece))) continue
     if (parts.length > 1 && folders.size < 8 && safeText(parts[0]) && parts[0].length <= 45) folders.add(parts[0] + '/')
@@ -130,7 +132,8 @@ export async function detectProject(files) {
       if (parts.length === 1) candidates.set(path, file)
     }
   }
-  for (const [path, file] of [...candidates].sort(([a],[b]) => Number(b === 'package.json') - Number(a === 'package.json'))) {
+  const ordered = [...candidates].sort(([a],[b]) => Number(b === 'package.json') - Number(a === 'package.json'))
+  for (const [path, file] of ordered) {
     const isRule = ruleFiles.has(path)
     const limit = isRule ? 128 * 1024 : 512 * 1024
     try {
@@ -150,6 +153,7 @@ export async function detectProject(files) {
   }
   if (folders.size) answers.folders = [...folders].sort().join(', ')
   if (stack.size) answers.stack = [...stack].sort().join(', ')
+  if (!folders.size && !stack.size && !candidates.size) warnings.add('No supported project files found. You can enter the details yourself.')
   answers.tools = [...tools]
   return report()
 }

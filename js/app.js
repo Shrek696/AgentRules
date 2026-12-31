@@ -13,6 +13,7 @@ let answers = defaults()
 let remember = false
 let step = 0
 let files, original, active
+let applied
 let page = 'home'
 let editing = false
 let touched = false
@@ -27,7 +28,7 @@ const questions = [
     ['stack', 'Languages and frameworks', 'JavaScript, HTML, CSS'],
     ['folders', 'Main folders and what they contain (optional)', 'src/ for code, tests/ for checks']
   ]],
-  ['Which commands do you use?', 'Copy commands you know work. Unknown commands will be left out.', [
+  ['Which commands do you use?', 'Review each command before giving it to your agent. Leave unknown commands blank.', [
     ['install', 'Install dependencies', 'Command to install packages'],
     ['start', 'Start the project', 'Command to run the app'],
     ['test', 'Run tests', 'Command to check changes'],
@@ -61,7 +62,7 @@ function save() {
     else localStorage.removeItem(storageKey)
   } catch {
     remember = false
-    notify('Browser storage is unavailable. Use a private session or clear saved data in browser settings.')
+    notify('Browser storage is unavailable. Your changes will stay in this tab. Clear any old data in browser settings.')
   }
 }
 
@@ -123,6 +124,7 @@ function folderPicker() {
     picker.value = ''
     picker.click()
   }, '', 'folder')
+  picker.oncancel = () => notify('No files selected. If the folder was empty, try one with project files.')
   picker.onchange = async () => {
     choose.disabled = true
     try {
@@ -203,11 +205,18 @@ function control([key, name, options]) {
   const input = el('input')
   input.name = key
   input.type = 'text'
-  input.maxLength = 400
+  input.onpaste = event => {
+    const text = event.clipboardData?.getData('text') || ''
+    if (/[\r\n]/.test(text.trim())) {
+      event.preventDefault()
+      notify('Paste just one line in this field so commands stay separate.')
+    }
+  }
   input.placeholder = options
   input.value = answers[key] || ''
   guardInput(input, text => {
     answers[key] = text
+    input.setCustomValidity(text.length > 400 ? 'Use 400 characters or fewer.' : '')
     touched = true
     if (remember) save()
   })
@@ -247,9 +256,22 @@ function wizard() {
 }
 
 function next() {
+  if (!validInputs()) return
   if (step === questions.length - 1) return finish()
   step++
   render()
+}
+
+function validInputs() {
+  for (const node of main.querySelectorAll('input[type=text]')) {
+    if (node.value !== answers[node.name] && !answers[node.name]) continue
+    if (node.value.length > 400) {
+      node.setCustomValidity('Use 400 characters or fewer. Nothing has been shortened.')
+      node.reportValidity()
+      return false
+    }
+  }
+  return true
 }
 
 function modified() {
@@ -257,14 +279,29 @@ function modified() {
 }
 
 async function finish() {
+  if (!validInputs()) return
+  const tooLong = fields.find(k => answers[k]?.length > 400)
+  if (tooLong) {
+    step = questions.findIndex(question => question[2].some(([key]) => key === tooLong))
+    go('questions')
+    validInputs()
+    return
+  }
   const clean = cleanAnswers(answers)
-  if (!fields.some(k => clean[k]) && !clean.experience && !clean.detail && !touched) {
+  if (!fields.some(k => clean[k]) && !clean.experience && !clean.detail &&
+      clean.ask.join() === defaults().ask.join() && !clean.tools.some(tool => tool !== 'agents')) {
     if (!await confirmChange('No answers yet', 'You can go back and add project details or create a short file with just the default rules.', 'Use default rules')) return
   }
   const generated = generate(clean, rules, formats)
   if (modified() && JSON.stringify(original) !== JSON.stringify(generated)) {
-    if (!await confirmChange('Replace your manual edits?', 'Updating the files will discard your changes in the editor. Cancel to keep them and return to your files through Generator.', 'Replace edits')) return
+    if (!await confirmChange('Replace your manual edits?', 'Updating the files will discard your changes in the editor. Cancel to return to the files with your edits intact.', 'Replace edits')) {
+      answers = {...applied}
+      if (remember) save()
+      go('result')
+      return
+    }
   }
+  applied = clean
   if (JSON.stringify(original) !== JSON.stringify(generated)) {
     original = generated
     files = {...generated}
@@ -290,7 +327,7 @@ async function reset() {
 function rulePanel() {
   const panel = el('details', null, 'panel compact')
   panel.append(el('summary', 'Review rules and why they’re included'))
-  for (const rule of selectRules(answers, rules)) {
+  for (const rule of selectRules(applied, rules)) {
     const input = el('input')
     input.type = 'checkbox'
     input.checked = rule.enabled
@@ -301,12 +338,12 @@ function rulePanel() {
         input.checked = rule.enabled
         return
       }
-      const disabled = new Set(answers.disabled)
+      const disabled = new Set(applied.disabled)
       if (input.checked) disabled.delete(rule.id)
       else disabled.add(rule.id)
-      answers.disabled = [...disabled]
+      answers.disabled = applied.disabled = [...disabled]
       if (remember) save()
-      original = generate(answers, rules, formats)
+      original = generate(applied, rules, formats)
       files['AGENTS.md'] = original['AGENTS.md']
       result(true, rule.id)
     }
@@ -399,7 +436,7 @@ function result(open = false, focusId) {
   panel.open = open
   main.append(group('between pageTitle', el('h1', 'Your rule files'), group('actions', edit, button('Start over', reset, 'text'))),
     tabs, editor(), panel)
-  const missing = ['install','start','test','build'].filter(k => !cleanAnswers(answers)[k])
+  const missing = ['install','start','test','build'].filter(k => !applied[k])
   if (missing.length) main.append(el('p', 'Tip: Add known commands in Edit answers. Left out: ' + missing.join(', ') + '.'))
   main.append(el('h2', 'Where to put your files'), el('pre', fileTree(files), 'tree'))
   for (const format of formats.filter(f => files[f.path] && f.content)) {
@@ -427,7 +464,7 @@ function guide() {
 
 function render() {
   page = location.pathname.endsWith('/check.html') ? 'check' : location.hash.slice(1)
-  if (page === 'create') page = files ? 'result' : 'home'
+  if (page === 'create') page = files ? 'result' : touched ? 'questions' : 'home'
   if (page === 'result' && !files) page = 'home'
   main.replaceChildren()
   for (const a of document.querySelectorAll('nav a')) {

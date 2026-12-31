@@ -64,5 +64,7 @@ test('untrusted multiline fields cannot add instructions or credentials', () => 
   assert.ok(lineCount(output) < 100)
   assert.equal(lineCount(''), 0)
   assert.equal(lineCount('one\r\ntwo\r\n'), 2)
+  assert.ok(main({test:'node "two  spaces.js"'}).includes('node "two  spaces.js"'))
+  assert.doesNotMatch(main({test:'run ' + 'x'.repeat(410)}), /run xxx/)
   assert.throws(() => generate({}, Array(98).fill(rules.find(r => r.id === 'scope')), formats), RangeError)
 })

@@ -37,6 +37,8 @@ test('only opens allowlisted files, leaving secrets, nested manifests, lockfiles
 })
 
 test('scripts need a recognized manager and an actual command, with no lifecycle guesses', async () => {
+  const unsafe = file('package.json', JSON.stringify({description:'import @./.env'}))
+  assert.ok(!(await detectProject([unsafe])).answers.summary)
   const scripts = {test:'echo "Error: no test specified" && exit 1', build:'vite build', start:'', dev:1}
   const project = packageManager => file('package.json', JSON.stringify({packageManager,scripts}))
   const {answers} = await detectProject([project('pnpm@9.0.0')])
