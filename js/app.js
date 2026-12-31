@@ -1,0 +1,351 @@
+// Coordinate the local questionnaire, optional answer storage and editable rule files.
+import { defaults, fields, cleanAnswers, generate, selectRules, lineCount } from './generate.js'
+import { maskSecrets } from './privacy.js'
+import { makeZip } from './zip.js'
+import { el, group, button, icon, link, notify, confirmChange, guardInput, preview, download } from './ui.js'
+
+const main = document.querySelector('main')
+const storageKey = 'agentrules.answers.v1'
+let rules, formats
+let answers = defaults()
+let remember = false
+let step = 0
+let files, original, active
+let page = 'home'
+let editing = false
+let touched = false
+
+const questions = [
+  ['What are you building?', 'Describe your project in one sentence.', [
+    ['summary', 'Project summary', 'A meal planner for busy families.']
+  ]],
+  ['Which languages and frameworks?', 'List what you actually use. Leave anything you don’t know blank.', [
+    ['stack', 'Languages and frameworks', 'JavaScript, HTML, CSS'],
+    ['folders', 'Main folders and what they contain (optional)', 'src/ for code, tests/ for checks']
+  ]],
+  ['Which commands do you use?', 'Copy commands you know work. Unknown commands will be left out.', [
+    ['install', 'Install dependencies', 'Command to install packages'],
+    ['start', 'Start the project', 'Command to run the app'],
+    ['test', 'Run tests', 'Command to check changes'],
+    ['build', 'Build for release', 'Command to create a release']
+  ]],
+  ['How experienced are you with code?', 'This adjusts how the agent explains changes.', [
+    ['experience', 'Experience', {beginner:'I’m new to coding', learning:'I know the basics', expert:'I’m experienced'}]
+  ]],
+  ['How should the agent talk to you?', 'Choose the language and level of detail for replies.', [
+    ['language', 'Reply language', 'English, Swedish, Arabic…'],
+    ['detail', 'Reply style', {short:'Short and direct', detailed:'Detailed, with steps'}]
+  ]],
+  ['When should the agent ask first?', 'Select actions that need your approval.', [
+    ['ask', 'Ask before', {installing:'Installing packages', deleting:'Deleting files', committing:'Committing changes', publishing:'Publishing or deploying', spending:'Spending money', irreversible:'Running irreversible commands'}]
+  ]],
+  ['What must it never touch?', 'List specific files or folders. Use names only, never paste credentials.', [
+    ['protected', 'Protected files and folders', 'Paths separated by commas']
+  ]],
+  ['Which AI tools do you use?', 'AGENTS.md holds your shared instructions.', [['tools', 'Coding tools']]]
+]
+
+async function loadData(name) {
+  const response = await fetch('./data/' + name + '.json', { credentials: 'omit' })
+  if (!response.ok) throw new Error('Data unavailable')
+  return response.json()
+}
+
+function save() {
+  try {
+    if (remember) localStorage.setItem(storageKey, JSON.stringify(cleanAnswers(answers)))
+    else localStorage.removeItem(storageKey)
+  } catch {
+    remember = false
+    notify('Browser storage is unavailable. Use a private session or clear saved data in browser settings.')
+  }
+}
+
+function storageControls() {
+  const input = el('input')
+  input.type = 'checkbox'
+  input.checked = remember
+  const label = el('label', null, 'inline')
+  label.append(input, 'Remember on this computer')
+  const remove = button('Delete saved answers', () => {
+    input.checked = false
+    input.onchange()
+  }, 'text')
+  remove.hidden = !remember
+  input.onchange = () => {
+    remember = input.checked
+    save()
+    input.checked = remember
+    remove.hidden = !remember
+  }
+  return group('actions storage', label, remove)
+}
+
+function go(next) {
+  if (location.hash !== '#' + next) history.pushState(null, '', '#' + next)
+  render()
+}
+
+function privacy() {
+  return group('privacy', icon('shield'), '100% free. No account. Your answers never leave your computer.')
+}
+
+function home() {
+  const title = el('h1', 'One set of rules.')
+  title.append(el('span', 'Every AI agent.'))
+  const intro = group('intro', title,
+    el('p', 'Turn a few simple answers into short, ready-to-use rule files for your AI coding agents.'),
+    group('actions', button('Answer questions', () => go('questions'), 'primary', 'arrow')))
+  const mascot = el('img', null, 'duck')
+  mascot.src = './assets/duck.svg'
+  mascot.alt = ''
+  const art = group('art', mascot)
+  const hero = group('hero', intro, art)
+  main.append(privacy(), hero)
+  if (files || remember || touched) {
+    main.append(group('actions resume', button(files ? 'Return to files' : 'Continue with answers', () => go(files ? 'result' : 'questions')), button('Start over', reset, 'text')))
+    if (remember) main.append(storageControls())
+  }
+}
+
+function choice(key, option, text) {
+  const multi = ['ask','tools'].includes(key)
+  const input = el('input')
+  input.type = multi ? 'checkbox' : 'radio'
+  input.name = key
+  input.value = option
+  input.checked = multi ? answers[key].includes(option) : answers[key] === option
+  input.onchange = () => {
+    if (multi) {
+      const next = new Set(answers[key])
+      if (input.checked) next.add(option)
+      else next.delete(option)
+      answers[key] = [...next]
+    } else answers[key] = option
+    touched = true
+    if (remember) save()
+  }
+  const label = el('label', null, 'option')
+  label.append(input, text)
+  return label
+}
+
+function control([key, name, options]) {
+  if (key === 'tools') options = Object.fromEntries(formats.map(f => [f.id, f.name]))
+  if (typeof options === 'object') {
+    const field = el('fieldset')
+    field.append(el('legend', name), group('options', ...Object.entries(options).map(([k,v]) => choice(key, k, v))))
+    return field
+  }
+  const label = el('label', name, 'field')
+  const input = el('input')
+  input.name = key
+  input.type = 'text'
+  input.maxLength = 400
+  input.placeholder = options
+  input.value = answers[key] || ''
+  guardInput(input, text => {
+    answers[key] = text
+    touched = true
+    if (remember) save()
+  })
+  input.onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing) next()
+  }
+  label.append(input)
+  return label
+}
+
+function wizard() {
+  const [title, help, inputs] = questions[step]
+  const progress = el('progress')
+  progress.max = questions.length
+  progress.value = step + 1
+  progress.setAttribute('aria-label', 'Question progress')
+  const back = button('← Back', () => {
+    if (step === 0) go('home')
+    else { step--; render() }
+  }, 'text')
+  const skip = button('Skip', () => {
+    for (const [key] of inputs) answers[key] = defaults()[key] ?? ''
+    if (remember) save()
+    next()
+  }, 'text')
+  const last = step === questions.length - 1
+  const forward = button(last ? 'Create files' : 'Next', next, 'primary', 'arrow')
+  const box = group('panel',
+    group('between', el('span', 'Question ' + (step + 1) + ' of ' + questions.length, 'eyebrow'), skip),
+    progress, el('h1', title), el('p', help), ...inputs.map(control), group('between controls', back, forward))
+  if (editing && !last) box.append(button('Update files now', finish, 'text'))
+  main.append(group('narrow', privacy(), box, storageControls()))
+}
+
+function next() {
+  if (step === questions.length - 1) return finish()
+  step++
+  render()
+}
+
+function modified() {
+  return files && Object.keys(files).some(path => files[path] !== original[path])
+}
+
+async function finish() {
+  const clean = cleanAnswers(answers)
+  if (!fields.some(k => clean[k]) && !clean.experience && !clean.detail && !touched) {
+    if (!await confirmChange('No answers yet', 'You can go back and add project details or create a short file with just the default rules.', 'Use default rules')) return
+  }
+  const generated = generate(clean, rules, formats)
+  if (modified() && JSON.stringify(original) !== JSON.stringify(generated)) {
+    if (!await confirmChange('Replace your manual edits?', 'Updating the files will discard your changes in the editor. Cancel to keep them and return to your files through Generator.', 'Replace edits')) return
+  }
+  if (JSON.stringify(original) !== JSON.stringify(generated)) {
+    original = generated
+    files = {...generated}
+  }
+  if (!Object.hasOwn(files, active)) active = 'AGENTS.md'
+  editing = false
+  if (remember) save()
+  go('result')
+}
+
+async function reset() {
+  if (!await confirmChange('Start over?', 'Clear these answers, saved answers and manual edits? Download anything you want to keep first.', 'Start over')) return
+  answers = defaults()
+  remember = editing = touched = false
+  save()
+  step = 0
+  original = files = active = undefined
+  go('home')
+}
+
+function rulePanel() {
+  const panel = el('details', null, 'panel compact')
+  panel.append(el('summary', 'Review rules and why they’re included'))
+  for (const rule of selectRules(answers, rules)) {
+    const input = el('input')
+    input.type = 'checkbox'
+    input.checked = rule.enabled
+    input.setAttribute('aria-label', 'Include rule: ' + rule.text)
+    input.onchange = async () => {
+      if (files['AGENTS.md'] !== original['AGENTS.md'] &&
+          !await confirmChange('Regenerate AGENTS.md?', 'Changing this rule will replace manual edits to AGENTS.md.', 'Replace edits')) {
+        input.checked = rule.enabled
+        return
+      }
+      const disabled = new Set(answers.disabled)
+      if (input.checked) disabled.delete(rule.id)
+      else disabled.add(rule.id)
+      answers.disabled = [...disabled]
+      if (remember) save()
+      original = generate(answers, rules, formats)
+      files['AGENTS.md'] = original['AGENTS.md']
+      result(true, rule.id)
+    }
+    input.id = 'rule-' + rule.id
+    const details = el('details')
+    details.append(el('summary', rule.text), el('p', rule.reason))
+    panel.append(group('rule', input, details))
+  }
+  return panel
+}
+
+function editor() {
+  const area = el('textarea')
+  area.setAttribute('aria-label', 'Edit ' + active)
+  area.value = files[active]
+  area.maxLength = 50000
+  const view = el('div', null, 'markdown')
+  const count = el('span', '', 'count')
+  const warning = el('p', '', 'warning')
+  const copy = button('Copy', async () => {
+    try {
+      await navigator.clipboard.writeText(maskSecrets(files[active]))
+      notify('Copied ' + active)
+    } catch {
+      area.select()
+      notify('Clipboard unavailable. Use your keyboard to copy the selected text.')
+    }
+  }, '', 'copy')
+  const single = button('Download file', () => download(active, maskSecrets(files[active]), 'text/plain;charset=utf-8'), '', 'download')
+  const zip = button('Download all as ZIP', () => download('AgentRules.zip', makeZip(files), 'application/zip'), 'primary', 'download')
+  function refresh(text) {
+    files[active] = text
+    count.textContent = lineCount(text) + ' lines'
+    const invalid = Object.entries(files).find(([_, value]) => !value.trim() || lineCount(value) >= 100 || value.includes('[REDACTED]') || new TextEncoder().encode(value).length > 32768)
+    warning.textContent = invalid ? 'Check ' + invalid[0] + ' before exporting. Use 1–99 lines, at most 32 KiB and no masked secrets.' : ''
+    copy.disabled = single.disabled = zip.disabled = Boolean(invalid)
+    preview(view, text)
+  }
+  guardInput(area, refresh)
+  refresh(area.value)
+  return group('workspace', group('columns',
+    group('pane', group('between paneTitle', 'Editor', count), area),
+    group('pane', group('paneTitle', 'Live preview'), view)),
+    warning, group('actions exports', copy, single, zip))
+}
+
+function result(open = false, focusId) {
+  main.replaceChildren()
+  const edit = button('Edit answers', () => { editing = true; step = 0; go('questions') })
+  const tabs = group('actions tabs')
+  for (const path of Object.keys(files)) {
+    const tab = button(path.split('/').pop(), () => { active = path; result(false, 'current-file') })
+    tab.setAttribute('aria-pressed', String(path === active))
+    if (path === active) tab.id = 'current-file'
+    tabs.append(tab)
+  }
+  const panel = rulePanel()
+  panel.open = open
+  main.append(group('between pageTitle', el('h1', 'Your rule files'), group('actions', edit, button('Start over', reset, 'text'))),
+    tabs, editor(), panel)
+  const missing = ['install','start','test','build'].filter(k => !cleanAnswers(answers)[k])
+  if (missing.length) main.append(el('p', 'Tip: Add known commands in Edit answers. Left out: ' + missing.join(', ') + '.'))
+  main.append(el('h2', 'Where to put your files'), el('pre', 'Your project/\n└── AGENTS.md', 'tree'), storageControls())
+  if (focusId) document.getElementById(focusId).focus({preventScroll:true})
+}
+
+function guide() {
+  const box = group('narrow', el('h1', 'Format guide'), el('p', 'Keep AGENTS.md in the top folder of your project.'))
+  for (const f of formats) {
+    const doc = link('Official documentation ↗', f.url)
+    doc.target = '_blank'
+    doc.rel = 'noopener noreferrer'
+    box.append(group('panel compact', el('h2', f.name), el('code', f.path), el('p', f.note), group('between', doc, 'Checked ' + f.checked)))
+  }
+  main.append(box)
+}
+
+function render() {
+  page = location.hash.slice(1)
+  if (page === 'create') page = files ? 'result' : 'home'
+  if (page === 'result' && !files) page = 'home'
+  main.replaceChildren()
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === ('#' + (['formats','check'].includes(page) ? page : 'create'))) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  }
+  const pages = {home, questions:wizard, result, formats:guide}
+  if (Object.hasOwn(pages, page)) pages[page]()
+  else home()
+  window.scrollTo(0, 0)
+  main.focus({preventScroll:true})
+}
+
+try {
+  ;[rules, formats] = await Promise.all(['rules','formats'].map(loadData))
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey))
+    if (saved && typeof saved === 'object') {
+      answers = cleanAnswers(saved)
+      remember = true
+    }
+  } catch { /* Storage may be disabled in this browser. */ }
+  window.addEventListener('hashchange', render)
+  window.addEventListener('beforeunload', event => {
+    if (modified()) { event.preventDefault(); event.returnValue = true }
+  })
+  render()
+} catch {
+  main.textContent = 'Could not load AgentRules. Use a current browser, check your connection and open the site over HTTP or HTTPS.'
+}

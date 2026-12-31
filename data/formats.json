@@ -1,0 +1,10 @@
+[
+  {
+    "id": "agents",
+    "name": "Codex / AGENTS.md",
+    "path": "AGENTS.md",
+    "checked": "2026-12-31",
+    "url": "https://developers.openai.com/codex/guides/agents-md/",
+    "note": "Put this Markdown file at the project root. Codex loads up to 32 KiB of combined project instructions by default."
+  }
+]

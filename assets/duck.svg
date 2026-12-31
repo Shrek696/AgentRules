@@ -1,0 +1,45 @@
+<!-- Original AgentRules rubber duck with amber reflections and dark sunglasses. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 328">
+  <defs>
+    <radialGradient id="body" cx=".35" cy=".18" r=".83">
+      <stop stop-color="#fff990"/><stop offset=".45" stop-color="#ffdf20"/><stop offset=".82" stop-color="#ffbd05"/><stop offset="1" stop-color="#ed8503"/>
+    </radialGradient>
+    <radialGradient id="face" cx=".39" cy=".19" r=".82">
+      <stop stop-color="#fffca2"/><stop offset=".28" stop-color="#ffe739"/><stop offset=".7" stop-color="#ffcd04"/><stop offset="1" stop-color="#f8a500"/>
+    </radialGradient>
+    <linearGradient id="lens" x2=".28" y2="1">
+      <stop stop-color="#3b3c44"/><stop offset=".4" stop-color="#18191e"/><stop offset=".87" stop-color="#050508"/>
+    </linearGradient>
+    <linearGradient id="wing" x2=".18" y2="1">
+      <stop stop-color="#ffed57"/><stop offset=".6" stop-color="#ffca05"/><stop offset="1" stop-color="#f4a000"/>
+    </linearGradient>
+    <linearGradient id="beak" x2=".1" y2="1">
+      <stop stop-color="#ffb033"/><stop offset=".62" stop-color="#ff7a0a"/><stop offset="1" stop-color="#ef5204"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#body)" d="M92 159C43 185 40 256 90 291c40 29 142 30 196-5 41-26 65-77 56-125-2-12-13-15-23-6-32 31-53 34-103 10-42-21-85-26-124-6Z"/>
+  <path fill="#fff492" d="M266 182c43 2 58-38 69-27 4 5 5 16 4 25-5-42-14 8-73 2Z"/>
+  <path fill="#e98302" opacity=".52" d="M78 178q63 63 150-3l-43-20Z"/>
+  <path fill="url(#face)" d="M44 107C44 50 80 13 140 13c59 0 101 40 101 98 0 53-41 92-105 92-56 0-92-37-92-96Z"/>
+  <path fill="none" stroke="#fffde1" opacity=".8" stroke-linecap="round" stroke-width="8" d="M85 43q21-17 52-18"/>
+  <path fill="#fffbc1" d="M70 58q-4-4 3-10t7-1q1 5-10 11Z"/>
+  <path fill="#f19200" d="M112 160q-17 43-59 15l-2-23Z"/>
+  <path fill="#fc6706" d="M31 151c5 31 66 44 82 7l-4-11Z"/>
+  <path fill="#ab390a" d="M26 148q10 30 69 14l17-7Z"/>
+  <path fill="url(#beak)" d="M23 136c20-2 32-6 44-15 7-5 14-4 20 2l23 18c13 10-3 19-25 21-33 4-65-5-70-17-2-6 2-8 8-9Z"/>
+  <path fill="none" stroke="#ffcd55" stroke-linecap="round" stroke-width="4" d="M25 141q25-1 44-13"/>
+  <path fill="#b76305" d="M75 132q3-6 9 0-4 4-9 0Z"/>
+  <g transform="rotate(-6 135 99)">
+    <path d="M42 70l56 9 16-2 114 8 8 20-47 15-65 27-32-37-27 22-20-10Z" fill="#ad5601" opacity=".32" transform="translate(0 6)"/>
+    <path d="M186 77q45 2 55 18l1 14q-13-10-49-9Z" fill="#111114"/>
+    <path d="M33 62q34-4 61 6 8 4 18 2 35-6 99 5l-1 19-7 4q-9 40-28 44-48 8-60-17l-10-26q-5-9-11-3-7 36-26 36-23 0-27-23l-5-24-6-6Z" fill="#09090b"/>
+    <path d="M44 74q23-2 42 5-2 45-21 45-19-1-21-50Zm69 9q28-6 83 2-4 49-36 49-38 4-47-51Z" fill="url(#lens)"/>
+    <path d="m51 74 12 1-15 22-2-13Zm17 2 5 1-22 32-2-5Zm81 5 17 1-34 46-8-10Zm24 2 7 1-35 48-7-2Z" fill="white" opacity=".18"/>
+    <path d="M34 65q33-3 59 6m20 2q34-5 95 5" stroke="#54545a" stroke-width="2.5" fill="none"/>
+    <path d="M38 71h5m154 13h5" stroke="#c8c8c6" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path fill="#e47b00" opacity=".52" d="M145 254q24 47 108 11 32-15 42-61l-108 14Z"/>
+  <path fill="url(#wing)" d="M145 249c-2-37 33-50 72-44 27 4 51 3 68-6 10-5 14 2 9 15-15 41-50 59-97 61-26 0-50-8-52-26Z"/>
+  <path d="M158 226c24-33 86 0 127-24" fill="none" stroke="#fff790" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M72 209q-11 30 6 55" stroke="#fff372" stroke-linecap="round" stroke-width="7" fill="none" opacity=".75"/>
+</svg>

@@ -1,0 +1,43 @@
+<!-- The local AgentRules workspace and its accessible navigation. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AgentRules — Instructions for AI coding agents</title>
+  <link rel="icon" href="./assets/duck.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home"><img src="./assets/duck.svg" width="46" height="46" alt="">Agent<span>Rules</span></a>
+      <nav aria-label="Main">
+        <a href="#create">Generator</a>
+        <a href="#formats">Format guide</a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <main id="main" tabindex="-1">
+      <p>Loading AgentRules… If this stays here, use a current browser with JavaScript enabled and open the site over HTTP or HTTPS.</p>
+    </main>
+    <footer>
+      <p>Rule files are instructions. An agent can miss them. Enforce important limits in your tool’s permission settings.</p>
+      <a href="#formats">Format guide ↗</a>
+    </footer>
+  </div>
+  <div id="status" role="status"></div>
+  <dialog aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <p></p>
+    <div class="actions">
+      <button value="cancel">Cancel</button>
+      <button class="primary" value="accept">Continue</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,219 @@
+[
+  {
+    "id": "summary",
+    "text": "{summary}",
+    "reason": "Explains the purpose of the project in your own words.",
+    "category": "Project",
+    "conditions": {
+      "field": "summary"
+    }
+  },
+  {
+    "id": "stack",
+    "text": "Languages and frameworks: {stack}.",
+    "reason": "Names the tools you use so the agent knows which examples fit.",
+    "category": "Project",
+    "conditions": {
+      "field": "stack"
+    }
+  },
+  {
+    "id": "folders",
+    "text": "{folders}",
+    "reason": "Points the agent to the folders you listed.",
+    "category": "Folders",
+    "conditions": {
+      "field": "folders"
+    }
+  },
+  {
+    "id": "install",
+    "text": "Install: `{install}`",
+    "reason": "Records your install command exactly so the agent can look it up.",
+    "category": "Commands",
+    "conditions": {
+      "field": "install"
+    }
+  },
+  {
+    "id": "start",
+    "text": "Start: `{start}`",
+    "reason": "Records your start command exactly so the agent can look it up.",
+    "category": "Commands",
+    "conditions": {
+      "field": "start"
+    }
+  },
+  {
+    "id": "build",
+    "text": "Build: `{build}`",
+    "reason": "Records your build command exactly so the agent can look it up.",
+    "category": "Commands",
+    "conditions": {
+      "field": "build"
+    }
+  },
+  {
+    "id": "indent",
+    "text": "Match the indentation and naming pattern of adjacent code in each file you edit.",
+    "reason": "Gives the agent a local reference for code style.",
+    "category": "Code style",
+    "conditions": {}
+  },
+  {
+    "id": "secrets",
+    "text": "Never put API keys or passwords in source code or commits.",
+    "reason": "Keeps credentials out of version history.",
+    "category": "Safety",
+    "conditions": {}
+  },
+  {
+    "id": "scope",
+    "text": "Do not change files outside this project.",
+    "reason": "Limits edits to this project.",
+    "category": "Safety",
+    "conditions": {}
+  },
+  {
+    "id": "protected",
+    "text": "Do not modify or delete these paths: {protected}.",
+    "reason": "Protects the files and folders you named, even when other edits are allowed.",
+    "category": "Safety",
+    "conditions": {
+      "field": "protected"
+    }
+  },
+  {
+    "id": "installing",
+    "text": "Ask for approval before installing packages.",
+    "reason": "Gives you a chance to review the plan before installing packages.",
+    "category": "Ask first",
+    "conditions": {
+      "ask": "installing"
+    }
+  },
+  {
+    "id": "deleting",
+    "text": "Ask for approval before deleting files.",
+    "reason": "Gives you a chance to review the plan before deleting files.",
+    "category": "Ask first",
+    "conditions": {
+      "ask": "deleting"
+    }
+  },
+  {
+    "id": "committing",
+    "text": "Ask for approval before creating commits.",
+    "reason": "Gives you a chance to review the plan before creating commits.",
+    "category": "Ask first",
+    "conditions": {
+      "ask": "committing"
+    }
+  },
+  {
+    "id": "publishing",
+    "text": "Ask for approval before publishing or deploying.",
+    "reason": "Gives you a chance to review the plan before publishing or deploying.",
+    "category": "Ask first",
+    "conditions": {
+      "ask": "publishing"
+    }
+  },
+  {
+    "id": "spending",
+    "text": "Ask for approval before spending money.",
+    "reason": "Gives you a chance to review the plan before spending money.",
+    "category": "Ask first",
+    "conditions": {
+      "ask": "spending"
+    }
+  },
+  {
+    "id": "irreversible",
+    "text": "Ask for approval before running commands that cannot be undone.",
+    "reason": "Gives you a chance to review the plan before running commands that cannot be undone.",
+    "category": "Ask first",
+    "conditions": {
+      "ask": "irreversible"
+    }
+  },
+  {
+    "id": "test",
+    "text": "Run `{test}` before reporting the task complete.",
+    "reason": "Uses your test command to verify changes.",
+    "category": "Testing",
+    "conditions": {
+      "field": "test"
+    }
+  },
+  {
+    "id": "noTest",
+    "text": "Find and run the project’s documented tests before reporting completion. If no test command is documented, ask for it.",
+    "reason": "No test command was supplied. This prevents guessing one.",
+    "category": "Testing",
+    "conditions": {
+      "absent": "test"
+    }
+  },
+  {
+    "id": "report",
+    "text": "List what changed, which checks ran, what failed and what you could not test.",
+    "reason": "Separates verified changes from untested work.",
+    "category": "Final reply",
+    "conditions": {}
+  },
+  {
+    "id": "language",
+    "text": "Reply in {language}.",
+    "reason": "Uses your preferred language.",
+    "category": "Final reply",
+    "conditions": {
+      "field": "language"
+    }
+  },
+  {
+    "id": "beginner",
+    "text": "Explain each new technical term in plain words the first time you use it.",
+    "reason": "Helps you understand unfamiliar code.",
+    "category": "Final reply",
+    "conditions": {
+      "experience": "beginner"
+    }
+  },
+  {
+    "id": "learning",
+    "text": "Explain the reason for each change in one sentence.",
+    "reason": "Makes it easier to follow the decisions in a change.",
+    "category": "Final reply",
+    "conditions": {
+      "experience": "learning"
+    }
+  },
+  {
+    "id": "expert",
+    "text": "Skip introductory definitions unless I request them.",
+    "reason": "Avoids explaining basics you already know.",
+    "category": "Final reply",
+    "conditions": {
+      "experience": "expert"
+    }
+  },
+  {
+    "id": "short",
+    "text": "Use bullet points and omit the introductory paragraph.",
+    "reason": "Keeps the report easy to scan.",
+    "category": "Final reply",
+    "conditions": {
+      "detail": "short"
+    }
+  },
+  {
+    "id": "detailed",
+    "text": "Include the steps I can follow to verify each change.",
+    "reason": "Lets you reproduce the checks yourself.",
+    "category": "Final reply",
+    "conditions": {
+      "detail": "detailed"
+    }
+  }
+]
