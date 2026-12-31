@@ -1,5 +1,5 @@
 // Coordinate the local questionnaire, optional answer storage and editable rule files.
-import { defaults, fields, cleanAnswers, generate, selectRules, lineCount } from './generate.js'
+import { defaults, fields, cleanAnswers, generate, selectRules, lineCount, fileTree } from './generate.js'
 import { maskSecrets } from './privacy.js'
 import { makeZip } from './zip.js'
 import { el, group, button, icon, link, notify, confirmChange, guardInput, preview, download } from './ui.js'
@@ -42,7 +42,7 @@ const questions = [
   ['What must it never touch?', 'List specific files or folders. Use names only, never paste credentials.', [
     ['protected', 'Protected files and folders', 'Paths separated by commas']
   ]],
-  ['Which AI tools do you use?', 'AGENTS.md holds your shared instructions.', [['tools', 'Coding tools']]]
+  ['Which AI tools do you use?', 'AGENTS.md is always included. Each additional tool gets a small file pointing to it.', [['tools', 'Coding tools']]]
 ]
 
 async function loadData(name) {
@@ -301,17 +301,26 @@ function result(open = false, focusId) {
     tabs, editor(), panel)
   const missing = ['install','start','test','build'].filter(k => !cleanAnswers(answers)[k])
   if (missing.length) main.append(el('p', 'Tip: Add known commands in Edit answers. Left out: ' + missing.join(', ') + '.'))
-  main.append(el('h2', 'Where to put your files'), el('pre', 'Your project/\n└── AGENTS.md', 'tree'), storageControls())
+  main.append(el('h2', 'Where to put your files'), el('pre', fileTree(files), 'tree'))
+  for (const format of formats.filter(f => files[f.path] && f.content)) {
+    main.append(el('p', format.name + ' · ' + format.note, 'formatNote'))
+  }
+  main.append(storageControls())
   if (focusId) document.getElementById(focusId).focus({preventScroll:true})
 }
 
 function guide() {
   const box = group('narrow', el('h1', 'Format guide'), el('p', 'Keep AGENTS.md in the top folder of your project.'))
   for (const f of formats) {
-    const doc = link('Official documentation ↗', f.url)
-    doc.target = '_blank'
-    doc.rel = 'noopener noreferrer'
-    box.append(group('panel compact', el('h2', f.name), el('code', f.path), el('p', f.note), group('between', doc, 'Checked ' + f.checked)))
+    const sources = group('actions')
+    for (const [name, url] of [['Official documentation',f.url],['Client support',f.support],['Size advice',f.size]]) {
+      if (!url) continue
+      const doc = link(name + ' ↗', url)
+      doc.target = '_blank'
+      doc.rel = 'noopener noreferrer'
+      sources.append(doc)
+    }
+    box.append(group('panel compact', el('h2', f.name), el('code', f.path), el('p', f.note), group('between', sources, 'Checked ' + f.checked)))
   }
   main.append(box)
 }

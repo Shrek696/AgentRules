@@ -42,7 +42,33 @@ export function generate(input, rules, formats) {
   for (const [heading, content] of sections) lines.push('', '## ' + heading, ...content)
   const main = sections.size ? maskSecrets(lines.join('\n') + '\n') : ''
   if (lines.length >= 100) throw new RangeError('Turn off some rules to keep the file below 100 lines.')
-  return { [formats[0].path]: main }
+  const files = { 'AGENTS.md': main }
+  for (const format of formats) {
+    if (format.content && input.tools?.includes(format.id)) files[format.path] = format.content
+  }
+  return files
+}
+
+export function fileTree(files) {
+  const root = new Map()
+  for (const path of Object.keys(files)) {
+    let node = root
+    for (const piece of path.split('/')) {
+      if (!node.has(piece)) node.set(piece, new Map())
+      node = node.get(piece)
+    }
+  }
+  const lines = ['Your project/']
+  function draw(node, prefix) {
+    let left = node.size
+    for (const [part, children] of node) {
+      left--
+      lines.push(prefix + (left ? '├── ' : '└── ') + part + (children.size ? '/' : ''))
+      draw(children, prefix + (left ? '│   ' : '    '))
+    }
+  }
+  draw(root, '')
+  return lines.join('\n')
 }
 
 export function lineCount(text) {

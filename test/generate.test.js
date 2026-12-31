@@ -1,11 +1,26 @@
 // Verify rule conditions, complementary choices, redaction and the size budget.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generate, defaults, lineCount, selectRules } from '../js/generate.js'
+import { generate, defaults, lineCount, selectRules, fileTree } from '../js/generate.js'
 import rules from '../data/rules.json' with {type:'json'}
 import formats from '../data/formats.json' with {type:'json'}
 
 const main = input => generate(input, rules, formats)['AGENTS.md']
+test('all tools share one root file with valid imports and references', () => {
+  const files = generate({tools: formats.map(f => f.id), summary:'Sample project'}, rules, formats)
+  assert.deepEqual(Object.keys(files), ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md','.cursor/rules/project.mdc'])
+  assert.equal(files['CLAUDE.md'].trim(), '@AGENTS.md')
+  assert.equal(files['GEMINI.md'].trim(), '@./AGENTS.md')
+  assert.match(files['.github/copilot-instructions.md'], /\(\.\.\/AGENTS\.md\)/)
+  assert.match(files['.cursor/rules/project.mdc'], /^---\nalwaysApply: true\n---\n\n.*@AGENTS\.md/)
+  assert.equal(Object.values(files).filter(v => v.includes('Sample project')).length, 1)
+  for (const f of formats) {
+    assert.match(f.url, /^https:\/\//)
+    assert.match(f.checked, /^\d{4}-\d{2}-\d{2}$/)
+    assert.ok(fileTree(files).includes(f.path.split('/').pop()))
+    assert.deepEqual(Object.keys(generate({tools:[f.id]}, rules, formats)), [...new Set(['AGENTS.md',f.path])])
+  }
+})
 test('every rule can explain itself and be disabled', () => {
   assert.equal(new Set(rules.map(r => r.id)).size, rules.length)
   for (const rule of rules) {

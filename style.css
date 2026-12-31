@@ -92,6 +92,7 @@ input[type=checkbox], input[type=radio] { margin: 0; width: 18px; height: 18px; 
 .storage .text { font-size: inherit; text-decoration: underline }
 .pageTitle { margin-bottom: 25px }
 .tabs { margin: 16px 0 }
+.formatNote { margin: 10px 0; font-size: .94rem }
 .tabs button { font: .9rem Consolas, monospace; overflow-wrap: anywhere }
 .workspace { padding: 0; overflow: hidden }
 .columns { display: grid; grid-template-columns: 1fr 1fr }
