@@ -3,6 +3,7 @@ import { defaults, fields, cleanAnswers, generate, selectRules, lineCount, fileT
 import { maskSecrets } from './privacy.js'
 import { makeZip } from './zip.js'
 import { detectProject } from './detect.js'
+import { checker } from './check-page.js'
 import { el, group, button, icon, link, notify, confirmChange, guardInput, preview, download } from './ui.js'
 
 const main = document.querySelector('main')
@@ -425,15 +426,16 @@ function guide() {
 }
 
 function render() {
-  page = location.hash.slice(1)
+  page = location.pathname.endsWith('/check.html') ? 'check' : location.hash.slice(1)
   if (page === 'create') page = files ? 'result' : 'home'
   if (page === 'result' && !files) page = 'home'
   main.replaceChildren()
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === ('#' + (['formats','check'].includes(page) ? page : 'create'))) a.setAttribute('aria-current', 'page')
+    if (a.hash === (page === 'check' ? '' : page === 'formats' ? '#formats' : '#create')) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   }
-  const pages = {home, questions:wizard, result, formats:guide}
+  const pages = {home, questions:wizard, result, formats:guide, check:() => checker(main)}
+  document.title = (page === 'check' ? 'Check my file' : 'Rules for AI coding agents') + ' | AgentRules'
   if (Object.hasOwn(pages, page)) pages[page]()
   else home()
   window.scrollTo(0, 0)
@@ -449,7 +451,16 @@ try {
       remember = true
     }
   } catch { /* Storage may be disabled in this browser. */ }
-  window.addEventListener('hashchange', render)
+  for (const [i, a] of [...document.querySelectorAll('nav a')].entries()) a.prepend(icon(['wand','check','book'][i]))
+  for (const a of document.querySelectorAll('header a, footer a')) {
+    a.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      history.pushState(null, '', a.href)
+      render()
+    }
+  }
+  window.addEventListener('popstate', render)
   window.addEventListener('beforeunload', event => {
     if (modified()) { event.preventDefault(); event.returnValue = true }
   })

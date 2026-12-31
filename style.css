@@ -40,6 +40,7 @@ header { border-bottom: 1px solid #232427 }
 nav { align-self: stretch; gap: 36px }
 nav a { position: relative; font-weight: 550; font-size: .94rem; color: #b7b9bf; height: 100%; gap: 8px }
 nav a[aria-current]::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: var(--gold) }
+nav svg { width: 18px; height: 18px }
 main { min-height: 66vh; padding: 46px 0 }
 footer { border-top: 1px solid #222328; padding: 25px 0 32px; font-size: .855rem }
 footer a { color: #cccdd1; white-space: nowrap }
@@ -104,6 +105,14 @@ input[type=checkbox], input[type=radio] { margin: 0; width: 18px; height: 18px; 
 .storage { margin-top: 22px; font-size: .91rem; color: #babcc4; justify-content: space-between }
 .storage .text { font-size: inherit; text-decoration: underline }
 .pageTitle { margin-bottom: 25px }
+.privacy + h1 { margin-top: 25px }
+.checkColumns { gap: 25px; margin: 30px 0; align-items: start }
+.checkColumns > * { min-width: 0 }
+.checkColumns .paste { margin: 0 }
+.paste textarea { min-height: 340px; resize: vertical; margin: 14px 0 }
+.finding { padding: 18px; background: var(--panel); border: 1px solid var(--line); margin-bottom: 10px; border-radius: 12px }
+.finding h3 { font-size: 1.04rem; letter-spacing: -.01em }
+.finding p { margin-top: 10px; font-size: .96rem }
 .tabs { margin: 16px 0 }
 .formatNote { margin: 10px 0; font-size: .94rem }
 .tabs button { font: .9rem Consolas, monospace; overflow-wrap: anywhere }
@@ -169,6 +178,9 @@ dialog::backdrop { background: #000a }
   footer { flex-direction: column; align-items: flex-start }
 }
 @media (max-width: 530px) {
+  nav { gap: 8px; justify-content: space-between }
+  nav a { font-size: clamp(.72rem, 3.35vw,.92rem) }
+  nav svg { display: none }
   .quickTitle { gap: 10px }
   .quickTitle p { font-size: .83rem; padding-left: 10px }
   .wrap { width: 90% }
