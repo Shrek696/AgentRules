@@ -1,5 +1,7 @@
 # AgentRules
 
+[Open AgentRules](https://shrek696.github.io/AgentRules/) · [Check my file](https://shrek696.github.io/AgentRules/check.html) · [MIT license](LICENSE)
+
 Give your coding agent a short set of project instructions. Answer eight questions, choose a local folder or start with a template. Review each rule, edit the files and download the result.
 
 **100% free. No account. Your answers never leave your computer.**
