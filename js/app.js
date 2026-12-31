@@ -7,7 +7,7 @@ import { el, group, button, icon, link, notify, confirmChange, guardInput, previ
 
 const main = document.querySelector('main')
 const storageKey = 'agentrules.answers.v1'
-let rules, formats
+let rules, formats, templates
 let answers = defaults()
 let remember = false
 let step = 0
@@ -138,6 +138,18 @@ function folderPicker() {
   return [choose, picker]
 }
 
+function quickStart() {
+  const heading = el('h2')
+  heading.append(icon('zap'), 'Quick start')
+  const choices = group('templates')
+  for (const {name, icon: symbol, ...data} of templates) {
+    const card = button('', () => beginProject(data, {}, [], true), 'template')
+    card.append(group('between', icon(symbol, 'templates'), icon('up')), name)
+    choices.append(card)
+  }
+  return group('quick', group('quickTitle', heading, el('p', 'Start with a template')), choices)
+}
+
 function home() {
   const title = el('h1', 'One set of rules.')
   title.append(el('span', 'Every AI agent.'))
@@ -154,6 +166,7 @@ function home() {
     main.append(group('actions resume', button(files ? 'Return to files' : 'Continue with answers', () => go(files ? 'result' : 'questions')), button('Start over', reset, 'text')))
     if (remember) main.append(storageControls())
   }
+  main.append(quickStart())
 }
 
 function choice(key, option, text) {
@@ -428,7 +441,7 @@ function render() {
 }
 
 try {
-  ;[rules, formats] = await Promise.all(['rules','formats'].map(loadData))
+  ;[rules, formats, templates] = await Promise.all(['rules','formats','templates'].map(loadData))
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey))
     if (saved && typeof saved === 'object') {

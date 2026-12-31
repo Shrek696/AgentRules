@@ -63,8 +63,21 @@ button:disabled { opacity: .46; cursor: not-allowed }
 .intro h1 span { display: block }
 .intro p { font-size: clamp(1.05rem, 1.45vw, 1.22rem); max-width: 490px; margin: 23px 0 30px; color: #b6b7be }
 .intro button { min-height: 56px; padding: 14px 22px; font-size: 1rem; gap: 12px }
-.art { position: relative; display: grid; place-items: center; aspect-ratio: 1.28 }
+.art { position: relative; display: grid; place-items: center; aspect-ratio: 1.28; background: url('./assets/orbit.svg') center/contain no-repeat }
 .duck { width: 65%; z-index: 1 }
+.quick { margin: 18px 0 0 }
+.quickTitle, .quick h2 { display: flex; align-items: center; gap: 10px }
+.quickTitle { gap: 17px; margin-bottom: 20px; flex-wrap: wrap }
+.quick h2 { font-size: 1.32rem }
+.quick h2 svg { width: 22px; height: 22px; color: var(--gold); fill: var(--gold) }
+.quickTitle p { margin: 0; font-size: .94rem; border-left: 1px solid #44454c; padding-left: 16px; line-height: 1.2 }
+.templates { display: grid; gap: 16px; grid-template-columns: repeat(5, 1fr) }
+.template { background: linear-gradient(115deg,#17181b,#101113); border-color: #2e3035; border-radius: 14px; padding: 21px; flex-direction: column; align-items: stretch; text-align: left; gap: 20px; font-size: 1.045rem; letter-spacing: -.015em }
+.template .between { align-items: flex-start }
+.template svg:first-child { width: 42px; height: 42px; stroke: none }
+.template svg:last-child { color: #888b94; width: 19px }
+.template:hover, .template:focus-visible { background: #1c1c19; border-color: #af9a41 }
+.template:hover svg:last-child { color: var(--gold) }
 .resume { margin: 0 0 24px }
 .narrow { max-width: 746px; margin: auto }
 .narrow .privacy { margin-bottom: 24px }
@@ -130,12 +143,17 @@ dialog p { margin-bottom: 24px }
 dialog::backdrop { background: #000a }
 #status { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #28292e; border: 1px solid #46474d; box-shadow: 0 5px 25px #0006; border-radius: 10px; padding: 14px 20px; max-width: 90%; width: max-content; z-index: 5 }
 @media (max-width: 1000px) {
+  .templates { gap: 10px }
+  .template { padding: 16px; font-size: .94rem }
   .wrap { width: 92% }
   .intro button { padding: 12px 15px; font-size: .94rem }
   .hero { grid-template-columns: 60% 40% }
   .intro h1 { font-size: 5.7vw }
 }
 @media (max-width: 805px) {
+  .templates { grid-template-columns: repeat(2, 1fr) }
+  .template:last-child { grid-column: 1/-1 }
+  .template { gap: 10px }
   .bar { flex-wrap: wrap; gap: 0; padding-top: 16px }
   nav { width: 100%; gap: 22px; height: 54px }
   nav a { font-size: .88rem }
@@ -151,6 +169,8 @@ dialog::backdrop { background: #000a }
   footer { flex-direction: column; align-items: flex-start }
 }
 @media (max-width: 530px) {
+  .quickTitle { gap: 10px }
+  .quickTitle p { font-size: .83rem; padding-left: 10px }
   .wrap { width: 90% }
   .intro button, .exports button { width: 100% }
   .actions { gap: 9px }

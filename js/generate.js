@@ -23,6 +23,7 @@ export function selectRules(input, rules) {
     if (name === 'field') return Boolean(a[value])
     if (name === 'absent') return !a[value]
     if (name === 'ask') return a.ask.includes(value)
+    if (name === 'stack') return a.stack.toLowerCase().split(/[\s,;/]+/).includes(value.toLowerCase())
     return a[name] === value
   })).map(rule => ({
     ...rule,

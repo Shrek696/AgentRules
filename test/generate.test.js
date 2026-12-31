@@ -4,8 +4,20 @@ import assert from 'node:assert/strict'
 import { generate, defaults, lineCount, selectRules, fileTree } from '../js/generate.js'
 import rules from '../data/rules.json' with {type:'json'}
 import formats from '../data/formats.json' with {type:'json'}
+import templates from '../data/templates.json' with {type:'json'}
 
 const main = input => generate(input, rules, formats)['AGENTS.md']
+for (const template of templates) {
+  test(template.name + ' has concise rules without guessed project details', () => {
+    const output = main(template)
+    assert.ok(lineCount(output) < 100)
+    assert.match(output, /## Project/)
+    assert.doesNotMatch(output, /## Commands|## Folders|npm|pnpm|yarn|pytest|phpunit|dotnet|cargo |composer |pip |\x60/)
+    assert.ok(output.includes(template.stack))
+    for (const section of output.split('\n## ').slice(1)) assert.match(section, /^[^\n]+\n- \S/)
+    assert.equal(selectRules(template,rules).filter(r => r.category === 'Code style').length, 2)
+  })
+}
 test('all tools share one root file with valid imports and references', () => {
   const files = generate({tools: formats.map(f => f.id), summary:'Sample project'}, rules, formats)
   assert.deepEqual(Object.keys(files), ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md','.cursor/rules/project.mdc'])

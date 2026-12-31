@@ -1,0 +1,36 @@
+<!-- Compact symbols for the five starting project types. -->
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="html" viewBox="0 0 48 48">
+    <path fill="#f35a2b" d="M5 3h38l-3.5 38L24 45 8.5 41Z"/>
+    <path fill="#ff7439" d="M24 6h15.5l-3 32L24 41.5Z"/>
+    <path fill="white" d="M12 11h24l-.5 5H17.6l.4 5h17l-1.4 14-9.6 2.8-9.7-2.8-.6-7h5l.3 3.2 5 1.4 5-1.4.5-5.3H13.4Z"/>
+  </symbol>
+  <symbol id="react" viewBox="0 0 48 48">
+    <g fill="none" stroke="#52d8fc" stroke-width="2.2">
+      <ellipse cx="24" cy="24" rx="22.5" ry="8.6"/>
+      <ellipse cx="24" cy="24" rx="22.5" ry="8.6" transform="rotate(60 24 24)"/>
+      <ellipse cx="24" cy="24" rx="22.5" ry="8.6" transform="rotate(-60 24 24)"/>
+    </g>
+    <circle fill="#52d8fc" cx="24" cy="24" r="4.3"/>
+  </symbol>
+  <symbol id="python" viewBox="0 0 48 48">
+    <path fill="#4a95d1" d="M13 13V9q0-7 11-7t11 7v9q0 5-6 5H18q-7 0-7 7v5H8q-6 0-6-10t6-10h16v-2Z"/>
+    <circle fill="white" cx="18.5" cy="8" r="2"/>
+    <g transform="rotate(180 24 24)">
+      <path fill="#ffda50" d="M13 13V9q0-7 11-7t11 7v9q0 5-6 5H18q-7 0-7 7v5H8q-6 0-6-10t6-10h16v-2Z"/>
+      <circle fill="white" cx="18.5" cy="8" r="2"/>
+    </g>
+  </symbol>
+  <symbol id="csharp" viewBox="0 0 48 48">
+    <path fill="#a96be4" d="M24 1 44 12.5v23L24 47 4 35.5v-23Z"/>
+    <path fill="#7737b5" d="M4 35.5 44 12.5v23L24 47Z"/>
+    <path fill="none" stroke="white" stroke-width="5.3" d="M29 17a10 10 0 1 0 0 14"/>
+    <path stroke="white" stroke-width="1.7" d="M33 18.5 31 29m7-10.5L36 29m-7-7h12m-13 4h12"/>
+  </symbol>
+  <symbol id="php" viewBox="0 0 48 48">
+    <ellipse fill="#a2abe1" cx="24" cy="24" rx="24" ry="13.5"/>
+    <g fill="none" stroke="#141521" stroke-width="2.7">
+      <path d="M6 32 8.6 21h5c4 0 2 7-1 7H7m24 4 2.6-11h5c4 0 2 7-1 7h-5.6M18 29l3-14m-1 6h6q3 0 2 3l-1 5"/>
+    </g>
+  </symbol>
+</svg>

@@ -14,11 +14,11 @@ export function group(cls, ...children) {
   return div
 }
 
-export function icon(name) {
+export function icon(name, sheet = 'icons') {
   const ns = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(ns, 'svg')
   const use = document.createElementNS(ns, 'use')
-  use.setAttribute('href', './assets/icons.svg#' + name)
+  use.setAttribute('href', './assets/' + sheet + '.svg#' + name)
   svg.setAttribute('aria-hidden', 'true')
   svg.append(use)
   return svg

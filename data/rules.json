@@ -61,6 +61,51 @@
     "conditions": {}
   },
   {
+    "id": "html",
+    "text": "Use a native button for actions and an anchor with an href for navigation.",
+    "reason": "Keeps buttons and links usable with a keyboard.",
+    "category": "Code style",
+    "conditions": {
+      "stack": "HTML"
+    }
+  },
+  {
+    "id": "react",
+    "text": "Call Hooks at the top level of React components or custom Hooks, outside loops and conditions.",
+    "reason": "Hook call order needs to stay consistent across renders.",
+    "category": "Code style",
+    "conditions": {
+      "stack": "React"
+    }
+  },
+  {
+    "id": "python",
+    "text": "Catch the specific exception types you handle. Avoid bare except blocks.",
+    "reason": "Prevents unrelated failures from being silently swallowed.",
+    "category": "Code style",
+    "conditions": {
+      "stack": "Python"
+    }
+  },
+  {
+    "id": "csharp",
+    "text": "Return Task or Task<T> from asynchronous operations that would otherwise use async void, except event handlers.",
+    "reason": "Allows the caller to await completion and handle errors.",
+    "category": "Code style",
+    "conditions": {
+      "stack": "C#"
+    }
+  },
+  {
+    "id": "php",
+    "text": "Pass user input to SQL queries through bound parameters. Never concatenate it into SQL.",
+    "reason": "Keeps input separate from the query text.",
+    "category": "Code style",
+    "conditions": {
+      "stack": "PHP"
+    }
+  },
+  {
     "id": "secrets",
     "text": "Never put API keys or passwords in source code or commits.",
     "reason": "Keeps credentials out of version history.",

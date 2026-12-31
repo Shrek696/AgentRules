@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Simple website",
+    "icon": "html",
+    "summary": "A website built with HTML, CSS and JavaScript.",
+    "stack": "HTML, CSS, JavaScript"
+  },
+  {
+    "name": "React app",
+    "icon": "react",
+    "summary": "A web app built with React.",
+    "stack": "React"
+  },
+  {
+    "name": "Python project",
+    "icon": "python",
+    "summary": "A Python project.",
+    "stack": "Python"
+  },
+  {
+    "name": "C# app",
+    "icon": "csharp",
+    "summary": "An application written in C#.",
+    "stack": "C#"
+  },
+  {
+    "name": "PHP + MySQL",
+    "icon": "php",
+    "summary": "A PHP application that stores data in MySQL.",
+    "stack": "PHP, MySQL"
+  }
+]
