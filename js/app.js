@@ -2,6 +2,7 @@
 import { defaults, fields, cleanAnswers, generate, selectRules, lineCount, fileTree } from './generate.js'
 import { maskSecrets } from './privacy.js'
 import { makeZip } from './zip.js'
+import { detectProject } from './detect.js'
 import { el, group, button, icon, link, notify, confirmChange, guardInput, preview, download } from './ui.js'
 
 const main = document.querySelector('main')
@@ -14,6 +15,8 @@ let files, original, active
 let page = 'home'
 let editing = false
 let touched = false
+let existing = {}
+let notices = []
 
 const questions = [
   ['What are you building?', 'Describe your project in one sentence.', [
@@ -90,12 +93,57 @@ function privacy() {
   return group('privacy', icon('shield'), '100% free. No account. Your answers never leave your computer.')
 }
 
+async function beginProject(values, previous = {}, messages = [], quick = false) {
+  if ((modified() || touched || remember || files) &&
+      !await confirmChange('Switch projects?', 'This will replace your current answers and any manual edits. Save your files first if you need them.', 'Switch projects')) return
+  files = original = active = undefined
+  existing = previous
+  notices = messages
+  editing = false
+  step = 0
+  answers = {...defaults(), ...values}
+  touched = true
+  if (remember) save()
+  if (quick) finish()
+  else go('questions')
+}
+
+function folderPicker() {
+  const picker = el('input')
+  picker.type = 'file'
+  picker.hidden = true
+  picker.setAttribute('webkitdirectory', '')
+  picker.multiple = true
+  const choose = button('Read my project folder', () => {
+    if (!('webkitdirectory' in picker) || !window.File?.prototype.text) {
+      notify('This browser can’t read a folder. Choose Answer questions or use a current desktop browser.')
+      return
+    }
+    picker.value = ''
+    picker.click()
+  }, '', 'folder')
+  picker.onchange = async () => {
+    choose.disabled = true
+    try {
+      const {answers: found, existing: previous, warnings} = await detectProject(picker.files)
+      if (!picker.files.length) {
+        notify('This folder looks empty. Choose a project with files or answer the questions instead.')
+        return
+      }
+      if (picker.isConnected) await beginProject(found, previous, warnings)
+    } catch {
+      notify('We couldn’t read that folder. Try a smaller project or answer the questions instead.')
+    } finally { choose.disabled = false }
+  }
+  return [choose, picker]
+}
+
 function home() {
   const title = el('h1', 'One set of rules.')
   title.append(el('span', 'Every AI agent.'))
   const intro = group('intro', title,
     el('p', 'Turn a few simple answers into short, ready-to-use rule files for your AI coding agents.'),
-    group('actions', button('Answer questions', () => go('questions'), 'primary', 'arrow')))
+    group('actions', button('Answer questions', () => go('questions'), 'primary', 'arrow'), ...folderPicker()))
   const mascot = el('img', null, 'duck')
   mascot.src = './assets/duck.svg'
   mascot.alt = ''
@@ -176,6 +224,10 @@ function wizard() {
   const box = group('panel',
     group('between', el('span', 'Question ' + (step + 1) + ' of ' + questions.length, 'eyebrow'), skip),
     progress, el('h1', title), el('p', help), ...inputs.map(control), group('between controls', back, forward))
+  if (step === 0) {
+    for (const message of notices) box.append(el('p', message, 'warning'))
+    if (Object.keys(existing).length) box.append(el('p', 'Existing instructions found. You can compare them with your new files before downloading. Nothing in your folder will be changed.', 'warning'))
+  }
   if (editing && !last) box.append(button('Update files now', finish, 'text'))
   main.append(group('narrow', privacy(), box, storageControls()))
 }
@@ -216,6 +268,8 @@ async function reset() {
   save()
   step = 0
   original = files = active = undefined
+  existing = {}
+  notices = []
   go('home')
 }
 
@@ -250,6 +304,20 @@ function rulePanel() {
   return panel
 }
 
+function comparison(path, previous, current) {
+  const title = el('h3', path)
+  if (previous === null) return group('conflict', title, el('p', 'This file already exists and could not be read. Export is blocked to protect it. Check the original file and try again.'))
+  const before = previous.replace(/\r\n?/g, '\n').split('\n')
+  const after = current.split('\n')
+  let start = 0, end = 0
+  const limit = Math.min(before.length, after.length)
+  while (start < limit && before[start] === after[start]) start++
+  while (end < limit - start && before.at(-1-end) === after.at(-1-end)) end++
+  const lines = (items, sign) => items.slice(start, items.length - end).map(line => sign + ' ' + line).join('\n')
+  return group('conflict', title, el('p', 'Changed block starting at line ' + (start + 1) + '. Minus is the existing text. Plus is the proposed text.'),
+    group('diff', el('pre', lines(before, '−'), 'removed'), el('pre', lines(after, '+'), 'added')))
+}
+
 function editor() {
   const area = el('textarea')
   area.setAttribute('aria-label', 'Edit ' + active)
@@ -258,6 +326,11 @@ function editor() {
   const view = el('div', null, 'markdown')
   const count = el('span', '', 'count')
   const warning = el('p', '', 'warning')
+  const conflicts = group('conflicts')
+  const ack = el('input')
+  ack.type = 'checkbox'
+  const label = el('label', null, 'inline')
+  label.append(ack, 'I’ve compared the changes. Allow export for manual merging.')
   const copy = button('Copy', async () => {
     try {
       await navigator.clipboard.writeText(maskSecrets(files[active]))
@@ -274,7 +347,20 @@ function editor() {
     count.textContent = lineCount(text) + ' lines'
     const invalid = Object.entries(files).find(([_, value]) => !value.trim() || lineCount(value) >= 100 || value.includes('[REDACTED]') || new TextEncoder().encode(value).length > 32768)
     warning.textContent = invalid ? 'Check ' + invalid[0] + ' before exporting. Use 1–99 lines, at most 32 KiB and no masked secrets.' : ''
-    copy.disabled = single.disabled = zip.disabled = Boolean(invalid)
+    const changed = Object.keys(files).filter(path => Object.hasOwn(existing, path) && existing[path]?.replace(/\r\n?/g, '\n') !== files[path])
+    conflicts.replaceChildren()
+    ack.checked = false
+    if (changed.length) {
+      conflicts.append(el('h2', 'Review existing files'), el('p', 'These paths already exist. Extract new files separately so you can keep any instructions you need.'))
+      for (const path of changed) conflicts.append(comparison(path, existing[path], files[path]))
+      if (changed.some(path => existing[path] !== null)) conflicts.append(label)
+    }
+    ack.onchange = () => {
+      const blocked = path => changed.includes(path) && (!ack.checked || existing[path] === null)
+      copy.disabled = single.disabled = Boolean(invalid) || blocked(active)
+      zip.disabled = Boolean(invalid) || changed.some(blocked)
+    }
+    ack.onchange()
     preview(view, text)
   }
   guardInput(area, refresh)
@@ -282,7 +368,7 @@ function editor() {
   return group('workspace', group('columns',
     group('pane', group('between paneTitle', 'Editor', count), area),
     group('pane', group('paneTitle', 'Live preview'), view)),
-    warning, group('actions exports', copy, single, zip))
+    warning, conflicts, group('actions exports', copy, single, zip))
 }
 
 function result(open = false, focusId) {

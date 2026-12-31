@@ -110,6 +110,13 @@ code { color: #ffe587 }
 .tree { white-space: pre-wrap; color: #e2e2e5 }
 .exports { justify-content: flex-end; border-top: 1px solid var(--line); padding: 16px }
 .warning { padding: 12px 18px; background: #2c2412; color: #ffe595 }
+.panel .warning { margin-top: 16px; border-radius: 8px }
+.conflicts:not(:empty) { padding: 24px; border-top: 1px solid var(--line) }
+.conflict { margin: 20px 0 }
+.diff { overflow: auto; max-height: 260px; background: var(--bg); margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)) }
+.diff pre { padding: 12px; white-space: pre-wrap }
+.removed { color: #ffabae; background: #2a171c }
+.added { color: #93ebad; background: #11251b }
 .rule { display: flex; align-items: baseline; gap: 12px; border-top: 1px solid var(--line); padding: 12px 0; font-size: .955rem }
 .rule input { align-self: flex-start; margin-top: 3px }
 .rule details { min-width: 0 }
